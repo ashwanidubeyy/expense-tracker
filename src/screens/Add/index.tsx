@@ -1,23 +1,23 @@
 import React, {useState} from 'react';
-import {TouchableOpacity} from 'react-native';
+import {Pressable} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import ScreenContainer from '../../components/ScreenContainer';
+import PrimaryButton from '../../components/PrimaryButton';
 import {STRINGS} from '../../i18n/en';
 import {useLedgerRefresh} from '../../hooks/useLedgerRefresh';
 import {insertTransaction} from '../../services/transaction.service';
 import {PaymentAppId, TransactionType} from '../../types/transaction.types';
 import {parseAmountInput} from '../../utils/currency';
 import {suggestCategoryId} from '../../utils/categoryRules';
+import {showAlert} from '../../utils/feedback';
 import {
   Field,
   FieldLabel,
   Input,
-  SaveBtn,
-  SaveLabel,
   Title,
-  TypeRow,
   TypeChip,
   TypeChipLabel,
+  TypeRow,
 } from './styles';
 
 const Add = () => {
@@ -27,16 +27,22 @@ const Add = () => {
   const [amount, setAmount] = useState('');
   const [merchant, setMerchant] = useState('');
   const [notes, setNotes] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const handleSave = () => {
-    const amountPaise = parseAmountInput(amount);
-    if (amountPaise === null || !merchant.trim()) {
+    if (saving) {
       return;
     }
+    const amountPaise = parseAmountInput(amount);
+    if (amountPaise === null || !merchant.trim()) {
+      showAlert(STRINGS.ADD_VALIDATION_TITLE, STRINGS.ADD_VALIDATION_BODY);
+      return;
+    }
+    setSaving(true);
     const categoryId = suggestCategoryId(merchant);
     const paymentApp: PaymentAppId =
       merchant.toLowerCase() === 'cash' ? 'cash' : 'other';
-    insertTransaction({
+    const created = insertTransaction({
       type,
       amountPaise,
       timestamp: Date.now(),
@@ -46,7 +52,14 @@ const Add = () => {
       paymentApp,
       notes: notes.trim(),
     });
+    if (!created) {
+      showAlert(STRINGS.ADD_VALIDATION_TITLE, STRINGS.ADD_DUPLICATE);
+      setSaving(false);
+      return;
+    }
     refresh();
+    showAlert(STRINGS.ADD_TITLE, STRINGS.ADD_SUCCESS);
+    setSaving(false);
     navigation.goBack();
   };
 
@@ -54,20 +67,20 @@ const Add = () => {
     <ScreenContainer>
       <Title>{STRINGS.ADD_TITLE}</Title>
       <TypeRow>
-        <TouchableOpacity onPress={() => setType('debit')}>
+        <Pressable onPress={() => setType('debit')}>
           <TypeChip active={type === 'debit'}>
             <TypeChipLabel active={type === 'debit'}>
               {STRINGS.ADD_TYPE_DEBIT}
             </TypeChipLabel>
           </TypeChip>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => setType('credit')}>
+        </Pressable>
+        <Pressable onPress={() => setType('credit')}>
           <TypeChip active={type === 'credit'}>
             <TypeChipLabel active={type === 'credit'}>
               {STRINGS.ADD_TYPE_CREDIT}
             </TypeChipLabel>
           </TypeChip>
-        </TouchableOpacity>
+        </Pressable>
       </TypeRow>
       <Field>
         <FieldLabel>{STRINGS.ADD_AMOUNT}</FieldLabel>
@@ -85,11 +98,11 @@ const Add = () => {
         <FieldLabel>{STRINGS.ADD_NOTES}</FieldLabel>
         <Input value={notes} onChangeText={setNotes} />
       </Field>
-      <TouchableOpacity onPress={handleSave}>
-        <SaveBtn>
-          <SaveLabel>{STRINGS.ADD_SAVE}</SaveLabel>
-        </SaveBtn>
-      </TouchableOpacity>
+      <PrimaryButton
+        label={STRINGS.ADD_SAVE}
+        onPress={handleSave}
+        disabled={saving}
+      />
     </ScreenContainer>
   );
 };

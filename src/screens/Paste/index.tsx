@@ -1,11 +1,11 @@
 import React, {useState} from 'react';
-import {TouchableOpacity} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import ScreenContainer from '../../components/ScreenContainer';
 import {STRINGS} from '../../i18n/en';
 import {useLedgerRefresh} from '../../hooks/useLedgerRefresh';
 import {enqueueFromAlert} from '../../services/capture.service';
-import {Input, ParseBtn, ParseLabel, Title} from './styles';
+import PrimaryButton from '../../components/PrimaryButton';
+import {Input, Title} from './styles';
 
 const Paste = () => {
   const navigation = useNavigation();
@@ -27,11 +27,7 @@ const Paste = () => {
         value={text}
         onChangeText={setText}
       />
-      <TouchableOpacity onPress={handleParse}>
-        <ParseBtn>
-          <ParseLabel>{STRINGS.PASTE_PARSE}</ParseLabel>
-        </ParseBtn>
-      </TouchableOpacity>
+      <PrimaryButton label={STRINGS.PASTE_PARSE} onPress={handleParse} />
     </ScreenContainer>
   );
 };

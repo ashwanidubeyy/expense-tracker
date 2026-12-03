@@ -33,6 +33,14 @@ npm run android   # or npm run ios after pod install
 
 Debug builds add `INTERNET` only for Metro during development.
 
+## App icon
+
+- Master icon: [`assets/app_icon.png`](assets/app_icon.png)
+- Android: `android/app/src/main/res/mipmap-*` + adaptive icon (`mipmap-anydpi-v26`)
+- iOS: `ios/ExpenseTracker/Images.xcassets/AppIcon.appiconset`
+
+After changing the icon, rebuild the release APK so the launcher updates on device.
+
 ## Tests
 
 ```bash

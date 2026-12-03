@@ -25,3 +25,7 @@ export const EmptyText = styled.Text`
   font-size: ${TYPOGRAPHY.BODY}px;
   color: ${COLORS.TEXT_SECONDARY};
 `;
+
+export const ListWrap = styled.View`
+  flex: 1;
+`;

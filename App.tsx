@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {Platform, StatusBar} from 'react-native';
+import RootGestureView from './src/components/RootGestureView';
 import AppLoading from './src/components/AppLoading';
 import {Provider} from 'react-redux';
 import AppNavigator from './src/navigation/AppNavigator';
@@ -45,9 +46,11 @@ const Bootstrap = () => {
 };
 
 const App = () => (
-  <Provider store={store}>
-    <Bootstrap />
-  </Provider>
+  <RootGestureView>
+    <Provider store={store}>
+      <Bootstrap />
+    </Provider>
+  </RootGestureView>
 );
 
 export default App;

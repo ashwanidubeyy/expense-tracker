@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
-import {FlatList, TouchableOpacity} from 'react-native';
+import {FlatList} from 'react-native';
+import PrimaryButton from '../../components/PrimaryButton';
 import ScreenContainer from '../../components/ScreenContainer';
 import {STRINGS} from '../../i18n/en';
 import {useLedgerRefresh} from '../../hooks/useLedgerRefresh';
@@ -7,15 +8,7 @@ import {createCustomCategory} from '../../services/category.service';
 import {useSelector} from 'react-redux';
 import {RootState} from '../../store';
 import {Category} from '../../types/category.types';
-import {
-  AddBtn,
-  AddLabel,
-  Dot,
-  Input,
-  ItemRow,
-  Name,
-  Title,
-} from './styles';
+import {Dot, Input, ItemRow, Name, Title} from './styles';
 
 const Categories = () => {
   const refresh = useLedgerRefresh();
@@ -46,11 +39,7 @@ const Categories = () => {
         value={name}
         onChangeText={setName}
       />
-      <TouchableOpacity onPress={handleAdd}>
-        <AddBtn>
-          <AddLabel>{STRINGS.CATEGORIES_ADD}</AddLabel>
-        </AddBtn>
-      </TouchableOpacity>
+      <PrimaryButton label={STRINGS.CATEGORIES_ADD} onPress={handleAdd} />
       <FlatList
         data={categories}
         keyExtractor={(item: Category) => item.id}

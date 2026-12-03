@@ -1,8 +1,6 @@
-import React, {useEffect, useState} from 'react';
-import {Platform, Switch, TouchableOpacity} from 'react-native';
+import React, {useCallback, useEffect, useState} from 'react';
+import {Platform, Pressable, Switch} from 'react-native';
 import {useDispatch, useSelector} from 'react-redux';
-import {useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import ScreenContainer from '../../components/ScreenContainer';
 import {STRINGS} from '../../i18n/en';
 import {
@@ -12,21 +10,13 @@ import {
 import {setAutoAdd as persistAutoAdd} from '../../services/capture.service';
 import {getSetting} from '../../services/settings.service';
 import {setAutoAdd} from '../../store/slices/settingsSlice';
-import {RootStackParamList} from '../../navigation/types';
+import {useStackNavigation} from '../../hooks/useStackNavigation';
 import {RootState} from '../../store';
-import {
-  Body,
-  LinkCard,
-  LinkLabel,
-  Row,
-  RowLabel,
-  Title,
-} from './styles';
+import {Body, LinkCard, LinkLabel, Row, RowLabel, Title} from './styles';
 
 const Settings = () => {
   const dispatch = useDispatch();
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const {navigate} = useStackNavigation();
   const autoAdd = useSelector((state: RootState) => state.settings.autoAdd);
   const [notifEnabled, setNotifEnabled] = useState(false);
 
@@ -43,25 +33,9 @@ const Settings = () => {
     persistAutoAdd(value);
   };
 
-  const handleOpenNotifications = () => {
+  const handleOpenNotifications = useCallback(() => {
     openNotificationSettings();
-  };
-
-  const handleNavigatePaste = () => {
-    navigation.navigate('Paste');
-  };
-
-  const handleNavigateCategories = () => {
-    navigation.navigate('Categories');
-  };
-
-  const handleNavigateAnalytics = () => {
-    navigation.navigate('Analytics');
-  };
-
-  const handleNavigateExport = () => {
-    navigation.navigate('Export');
-  };
+  }, []);
 
   return (
     <ScreenContainer>
@@ -71,38 +45,35 @@ const Settings = () => {
         <Switch value={autoAdd} onValueChange={handleAutoAdd} />
       </Row>
       {Platform.OS === 'android' ? (
-        <Row>
-          <RowLabel>
-            {STRINGS.SETTINGS_NOTIFICATIONS}
-            {notifEnabled ? ' ✓' : ''}
-          </RowLabel>
-          <TouchableOpacity onPress={handleOpenNotifications}>
-            <LinkCard>
-              <LinkLabel>{STRINGS.SETTINGS_OPEN_NOTIFICATION}</LinkLabel>
-            </LinkCard>
-          </TouchableOpacity>
-        </Row>
+        <Pressable onPress={handleOpenNotifications} android_ripple={{}}>
+          <LinkCard>
+            <LinkLabel>
+              {STRINGS.SETTINGS_OPEN_NOTIFICATION}
+              {notifEnabled ? ' ✓' : ''}
+            </LinkLabel>
+          </LinkCard>
+        </Pressable>
       ) : null}
-      <TouchableOpacity onPress={handleNavigatePaste}>
+      <Pressable onPress={() => navigate('Paste')} android_ripple={{}}>
         <LinkCard>
           <LinkLabel>{STRINGS.MENU_PASTE}</LinkLabel>
         </LinkCard>
-      </TouchableOpacity>
-      <TouchableOpacity onPress={handleNavigateCategories}>
+      </Pressable>
+      <Pressable onPress={() => navigate('Categories')} android_ripple={{}}>
         <LinkCard>
           <LinkLabel>{STRINGS.MENU_CATEGORIES}</LinkLabel>
         </LinkCard>
-      </TouchableOpacity>
-      <TouchableOpacity onPress={handleNavigateAnalytics}>
+      </Pressable>
+      <Pressable onPress={() => navigate('Analytics')} android_ripple={{}}>
         <LinkCard>
           <LinkLabel>{STRINGS.MENU_ANALYTICS}</LinkLabel>
         </LinkCard>
-      </TouchableOpacity>
-      <TouchableOpacity onPress={handleNavigateExport}>
+      </Pressable>
+      <Pressable onPress={() => navigate('Export')} android_ripple={{}}>
         <LinkCard>
           <LinkLabel>{STRINGS.MENU_EXPORT}</LinkLabel>
         </LinkCard>
-      </TouchableOpacity>
+      </Pressable>
       <Title>{STRINGS.SETTINGS_PRIVACY_TITLE}</Title>
       <Body>{STRINGS.SETTINGS_PRIVACY_BODY}</Body>
     </ScreenContainer>

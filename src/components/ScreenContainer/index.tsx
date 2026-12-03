@@ -1,9 +1,19 @@
 import React, {PropsWithChildren} from 'react';
-import {Container, Content} from './styles';
+import {Container, Content, FlexContent, Scroll} from './styles';
 
-const ScreenContainer = ({children}: PropsWithChildren) => (
-  <Container>
-    <Content>{children}</Content>
+type Props = PropsWithChildren<{
+  scroll?: boolean;
+}>;
+
+const ScreenContainer = ({children, scroll = true}: Props) => (
+  <Container edges={['top', 'left', 'right']}>
+    {scroll ? (
+      <Scroll>
+        <Content>{children}</Content>
+      </Scroll>
+    ) : (
+      <FlexContent>{children}</FlexContent>
+    )}
   </Container>
 );
 

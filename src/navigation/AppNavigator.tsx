@@ -1,5 +1,5 @@
 import React from 'react';
-import {NavigationContainer} from '@react-navigation/native';
+import {NavigationContainer, DefaultTheme} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {COLORS} from '../theme/colors';
@@ -16,17 +16,47 @@ import Export from '../screens/Export';
 import Paste from '../screens/Paste';
 import {hasCompletedOnboarding} from '../services/settings.service';
 import {MainTabParamList, RootStackParamList} from './types';
+import {navigationRef} from './rootNavigation';
+import {TAB_ICONS, tabBarColors} from './tabIcons';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
+const navTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    background: COLORS.BACKGROUND,
+    primary: COLORS.PRIMARY,
+    card: COLORS.SURFACE,
+    text: COLORS.TEXT_PRIMARY,
+    border: COLORS.BORDER,
+  },
+};
+
 const MainTabs = () => (
   <Tab.Navigator
-    screenOptions={{
+    screenOptions={({route}) => ({
       headerShown: false,
-      tabBarActiveTintColor: COLORS.PRIMARY,
-      tabBarInactiveTintColor: COLORS.TEXT_SECONDARY,
-    }}>
+      tabBarActiveTintColor: tabBarColors.active,
+      tabBarInactiveTintColor: tabBarColors.inactive,
+      tabBarStyle: {
+        backgroundColor: COLORS.TAB_BAR,
+        borderTopColor: COLORS.BORDER,
+        height: 64,
+        paddingBottom: 8,
+        paddingTop: 8,
+        elevation: 12,
+      },
+      tabBarLabelStyle: {
+        fontSize: 12,
+        fontWeight: '600',
+      },
+      tabBarIcon: ({color, size}) => {
+        const Icon = TAB_ICONS[route.name];
+        return Icon ? <Icon color={color} size={size} /> : null;
+      },
+    })}>
     <Tab.Screen name="Home" component={Home} options={{title: STRINGS.TABS_HOME}} />
     <Tab.Screen
       name="History"
@@ -45,10 +75,16 @@ const MainTabs = () => (
 const AppNavigator = () => {
   const initialRoute = hasCompletedOnboarding() ? 'MainTabs' : 'Onboarding';
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef} theme={navTheme}>
       <Stack.Navigator
         initialRouteName={initialRoute}
-        screenOptions={{headerShown: true, headerTitle: STRINGS.APP_NAME}}>
+        screenOptions={{
+          headerShown: true,
+          headerTitle: STRINGS.APP_NAME,
+          headerStyle: {backgroundColor: COLORS.SURFACE},
+          headerTintColor: COLORS.PRIMARY,
+          headerTitleStyle: {fontWeight: '700'},
+        }}>
         <Stack.Screen
           name="Onboarding"
           component={Onboarding}

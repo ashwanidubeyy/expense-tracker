@@ -1,6 +1,7 @@
-import React, {useEffect, useMemo} from 'react';
+import React, {useCallback, useMemo} from 'react';
 import {SectionList} from 'react-native';
 import {useSelector} from 'react-redux';
+import {useFocusEffect} from '@react-navigation/native';
 import TransactionRow from '../../components/TransactionRow';
 import ScreenContainer from '../../components/ScreenContainer';
 import {STRINGS} from '../../i18n/en';
@@ -9,19 +10,21 @@ import {RootState} from '../../store';
 import {formatInr} from '../../utils/currency';
 import {Category} from '../../types/category.types';
 import {Transaction} from '../../types/transaction.types';
-import {DayHeader, DayTotal, EmptyText, Title} from './styles';
+import {DayHeader, DayTotal, EmptyText, ListWrap, Title} from './styles';
 
 type Section = {title: string; dayTotal: number; data: Transaction[]};
 
 const History = () => {
   const refresh = useLedgerRefresh();
-  const {transactions, categories, refreshKey} = useSelector(
+  const {transactions, categories} = useSelector(
     (state: RootState) => state.ledger,
   );
 
-  useEffect(() => {
-    refresh();
-  }, [refresh, refreshKey]);
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
 
   const categoryMap = useMemo(() => {
     const map: Record<string, Category> = {};
@@ -54,24 +57,26 @@ const History = () => {
   );
 
   return (
-    <ScreenContainer>
+    <ScreenContainer scroll={false}>
       <Title>{STRINGS.TABS_HISTORY}</Title>
       {sections.length === 0 ? (
         <EmptyText>{STRINGS.HISTORY_EMPTY}</EmptyText>
       ) : (
-        <SectionList
-          sections={sections}
-          keyExtractor={(item: Transaction) => item.id}
-          renderItem={renderItem}
-          renderSectionHeader={({section}: {section: Section}) => (
-            <DayHeader>
-              <DayTotal>
-                {section.title} · {STRINGS.HISTORY_DAY_TOTAL}{' '}
-                {formatInr(section.dayTotal)}
-              </DayTotal>
-            </DayHeader>
-          )}
-        />
+        <ListWrap>
+          <SectionList
+            sections={sections}
+            keyExtractor={(item: Transaction) => item.id}
+            renderItem={renderItem}
+            renderSectionHeader={({section}: {section: Section}) => (
+              <DayHeader>
+                <DayTotal>
+                  {section.title} · {STRINGS.HISTORY_DAY_TOTAL}{' '}
+                  {formatInr(section.dayTotal)}
+                </DayTotal>
+              </DayHeader>
+            )}
+          />
+        </ListWrap>
       )}
     </ScreenContainer>
   );

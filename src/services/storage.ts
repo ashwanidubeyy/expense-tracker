@@ -49,11 +49,17 @@ const parseJson = <T>(raw: string | null, fallback: T): T => {
 };
 
 const persistStore = (): void => {
+  const snapshot = {
+    transactions: JSON.stringify(cache.transactions),
+    categories: JSON.stringify(cache.categories),
+    drafts: JSON.stringify(cache.drafts),
+    settings: JSON.stringify(cache.settings),
+  };
   AsyncStorage.multiSet([
-    [KEYS.transactions, JSON.stringify(cache.transactions)],
-    [KEYS.categories, JSON.stringify(cache.categories)],
-    [KEYS.drafts, JSON.stringify(cache.drafts)],
-    [KEYS.settings, JSON.stringify(cache.settings)],
+    [KEYS.transactions, snapshot.transactions],
+    [KEYS.categories, snapshot.categories],
+    [KEYS.drafts, snapshot.drafts],
+    [KEYS.settings, snapshot.settings],
   ]).catch(() => undefined);
 };
 

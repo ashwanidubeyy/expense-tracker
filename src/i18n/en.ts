@@ -59,4 +59,11 @@ export const STRINGS = {
   MENU_EXPORT: 'Export CSV',
   MENU_PASTE: 'Paste alert',
   SHARE_EXPORT: 'Share CSV',
+  ADD_VALIDATION_TITLE: 'Missing details',
+  ADD_VALIDATION_BODY: 'Enter a valid amount and merchant name.',
+  ADD_SUCCESS: 'Expense saved.',
+  EXPORT_SUCCESS: 'CSV ready to share.',
+  EXPORT_EMPTY: 'No transactions in this date range.',
+  EXPORT_FAILED: 'Could not export. Try again.',
+  ADD_DUPLICATE: 'This transaction already exists.',
 };

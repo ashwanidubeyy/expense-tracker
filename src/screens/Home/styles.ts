@@ -7,6 +7,13 @@ export const Header = styled.View`
   margin-bottom: ${SPACING.MD}px;
 `;
 
+export const HeaderRow = styled.View`
+  flex-direction: row;
+  align-items: center;
+  gap: ${SPACING.SM}px;
+  margin-bottom: ${SPACING.SM}px;
+`;
+
 export const Title = styled.Text`
   font-size: ${TYPOGRAPHY.TITLE}px;
   font-weight: 700;
@@ -14,15 +21,17 @@ export const Title = styled.Text`
 `;
 
 export const OfflineBanner = styled.View`
-  margin-top: ${SPACING.SM}px;
   padding: ${SPACING.SM}px ${SPACING.MD}px;
-  background-color: ${COLORS.CREDIT}22;
-  border-radius: ${SPACING.SM}px;
+  background-color: ${COLORS.OFFLINE_BADGE};
+  border-radius: 10px;
+  border-width: 1px;
+  border-color: ${COLORS.CREDIT}33;
 `;
 
 export const OfflineText = styled.Text`
   font-size: ${TYPOGRAPHY.CAPTION}px;
-  color: ${COLORS.TEXT_PRIMARY};
+  color: ${COLORS.OFFLINE_TEXT};
+  font-weight: 600;
 `;
 
 export const SectionTitle = styled.Text`
@@ -40,10 +49,15 @@ export const StatRow = styled.View`
 export const StatBlock = styled.View`
   flex: 1;
   background-color: ${COLORS.SURFACE};
-  border-radius: ${SPACING.SM}px;
+  border-radius: 12px;
   padding: ${SPACING.MD}px;
   border-width: 1px;
   border-color: ${COLORS.BORDER};
+  elevation: 2;
+  shadow-color: ${COLORS.SHADOW};
+  shadow-opacity: 1;
+  shadow-radius: 8px;
+  shadow-offset: 0px 2px;
 `;
 
 export const StatLabel = styled.Text`
@@ -68,11 +82,16 @@ export const StatValue = styled.Text<{colorType: 'debit' | 'credit' | 'net'}>`
 
 export const ChartCard = styled.View`
   background-color: ${COLORS.SURFACE};
-  border-radius: ${SPACING.SM}px;
+  border-radius: 12px;
   padding: ${SPACING.MD}px;
   align-items: center;
   border-width: 1px;
   border-color: ${COLORS.BORDER};
+  margin-bottom: ${SPACING.SM}px;
+`;
+
+export const ChartWrap = styled.View`
+  pointer-events: none;
 `;
 
 export const ActionsRow = styled.View`
@@ -81,18 +100,6 @@ export const ActionsRow = styled.View`
   margin-bottom: ${SPACING.MD}px;
 `;
 
-export const ActionButton = styled.View<{variant?: 'secondary'}>`
-  background-color: ${(props: {variant?: 'secondary'}) =>
-    props.variant === 'secondary' ? COLORS.SURFACE : COLORS.PRIMARY};
-  padding: ${SPACING.MD}px;
-  border-radius: ${SPACING.SM}px;
-  border-width: ${(props: {variant?: 'secondary'}) =>
-    props.variant === 'secondary' ? 1 : 0}px;
-  border-color: ${COLORS.BORDER};
-`;
-
-export const ActionLabel = styled.Text<{onPrimary?: boolean}>`
-  color: ${(props: {onPrimary?: boolean}) =>
-    props.onPrimary ? COLORS.SURFACE : COLORS.TEXT_PRIMARY};
-  font-weight: 600;
+export const ActionCol = styled.View`
+  flex: 1;
 `;

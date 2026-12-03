@@ -1,12 +1,14 @@
 import React, {useMemo, useState} from 'react';
-import {TouchableOpacity} from 'react-native';
+import {Pressable} from 'react-native';
 import Share from 'react-native-share';
 import DatePicker from 'react-native-date-picker';
 import ScreenContainer from '../../components/ScreenContainer';
+import PrimaryButton from '../../components/PrimaryButton';
 import {STRINGS} from '../../i18n/en';
+import {exportPassbook, normalizeRangeEnd} from '../../services/export.service';
 import {listTransactions} from '../../services/transaction.service';
-import {writeCsvToCache} from '../../services/export.service';
-import {FieldLabel, Meta, PickerBtn, PickerLabel, SaveBtn, SaveLabel, Title} from './styles';
+import {showAlert} from '../../utils/feedback';
+import {FieldLabel, Meta, PickerBtn, PickerLabel, Title} from './styles';
 
 const Export = () => {
   const now = Date.now();
@@ -14,47 +16,65 @@ const Export = () => {
   const [to, setTo] = useState(now);
   const [openFrom, setOpenFrom] = useState(false);
   const [openTo, setOpenTo] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  const count = useMemo(
-    () => listTransactions({from, to}).length,
-    [from, to],
-  );
+  const count = useMemo(() => {
+    return listTransactions({from, to: normalizeRangeEnd(to)}).length;
+  }, [from, to]);
 
   const handleExport = () => {
-    writeCsvToCache(from, to)
-      .then((path: string) => {
-        Share.open({
-          url: `file://${path}`,
-          type: 'text/csv',
+    if (busy) {
+      return;
+    }
+    if (count === 0) {
+      showAlert(STRINGS.EXPORT_TITLE, STRINGS.EXPORT_EMPTY);
+      return;
+    }
+    setBusy(true);
+    exportPassbook(from, to)
+      .then((result: {csv: string; fileUrl?: string; rowCount: number}) => {
+        return Share.open({
           title: STRINGS.SHARE_EXPORT,
-        }).catch(() => undefined);
+          message: result.csv,
+          url: result.fileUrl,
+          type: 'text/csv',
+          failOnCancel: false,
+          subject: STRINGS.SHARE_EXPORT,
+        }).then(() => {
+          showAlert(STRINGS.EXPORT_TITLE, STRINGS.EXPORT_SUCCESS);
+        });
       })
-      .catch(() => undefined);
+      .catch(() => {
+        showAlert(STRINGS.EXPORT_TITLE, STRINGS.EXPORT_FAILED);
+      })
+      .finally(() => {
+        setBusy(false);
+      });
   };
 
   return (
     <ScreenContainer>
       <Title>{STRINGS.EXPORT_TITLE}</Title>
       <FieldLabel>{STRINGS.EXPORT_FROM}</FieldLabel>
-      <TouchableOpacity onPress={() => setOpenFrom(true)}>
+      <Pressable onPress={() => setOpenFrom(true)}>
         <PickerBtn>
           <PickerLabel>{new Date(from).toLocaleDateString('en-IN')}</PickerLabel>
         </PickerBtn>
-      </TouchableOpacity>
+      </Pressable>
       <FieldLabel>{STRINGS.EXPORT_TO}</FieldLabel>
-      <TouchableOpacity onPress={() => setOpenTo(true)}>
+      <Pressable onPress={() => setOpenTo(true)}>
         <PickerBtn>
           <PickerLabel>{new Date(to).toLocaleDateString('en-IN')}</PickerLabel>
         </PickerBtn>
-      </TouchableOpacity>
+      </Pressable>
       <Meta>
         {STRINGS.EXPORT_ROWS}: {count}
       </Meta>
-      <TouchableOpacity onPress={handleExport}>
-        <SaveBtn>
-          <SaveLabel>{STRINGS.EXPORT_BUTTON}</SaveLabel>
-        </SaveBtn>
-      </TouchableOpacity>
+      <PrimaryButton
+        label={STRINGS.EXPORT_BUTTON}
+        onPress={handleExport}
+        disabled={busy}
+      />
       <DatePicker
         modal
         open={openFrom}

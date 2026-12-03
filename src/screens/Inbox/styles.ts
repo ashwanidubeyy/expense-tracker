@@ -42,25 +42,10 @@ export const Actions = styled.View`
   gap: ${SPACING.SM}px;
 `;
 
-export const PrimaryBtn = styled.View`
-  background-color: ${COLORS.PRIMARY};
-  padding: ${SPACING.SM}px ${SPACING.MD}px;
-  border-radius: ${SPACING.SM}px;
+export const ActionHalf = styled.View`
+  flex: 1;
 `;
 
-export const PrimaryLabel = styled.Text`
-  color: ${COLORS.SURFACE};
-  font-weight: 600;
-`;
-
-export const SecondaryBtn = styled.View`
-  background-color: ${COLORS.SURFACE};
-  padding: ${SPACING.SM}px ${SPACING.MD}px;
-  border-radius: ${SPACING.SM}px;
-  border-width: 1px;
-  border-color: ${COLORS.BORDER};
-`;
-
-export const SecondaryLabel = styled.Text`
-  color: ${COLORS.TEXT_PRIMARY};
+export const ListWrap = styled.View`
+  flex: 1;
 `;
