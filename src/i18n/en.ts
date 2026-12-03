@@ -43,7 +43,7 @@ export const STRINGS = {
   SETTINGS_AUTO_ADD: 'Auto-add high confidence',
   SETTINGS_PRIVACY_TITLE: 'Privacy',
   SETTINGS_PRIVACY_BODY:
-    'Expense tracker works fully offline. Your ledger is stored in on-device SQLite. We do not use analytics or upload transactions.',
+    'Expense tracker works fully offline. Your ledger is stored on this device using AsyncStorage (encrypted on supported OS builds). We do not use analytics or upload transactions.',
   SETTINGS_ABOUT: 'About',
   ONBOARDING_WELCOME: 'Welcome to Expense tracker',
   ONBOARDING_LOCAL:

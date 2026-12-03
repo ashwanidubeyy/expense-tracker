@@ -1,8 +1,9 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Platform, StatusBar} from 'react-native';
+import AppLoading from './src/components/AppLoading';
 import {Provider} from 'react-redux';
 import AppNavigator from './src/navigation/AppNavigator';
-import {initDatabase} from './src/services/database';
+import {initStorage} from './src/services/storage';
 import {store} from './src/store';
 import {COLORS} from './src/theme/colors';
 import {subscribeToPaymentNotifications} from './src/native/notificationCapture';
@@ -10,10 +11,18 @@ import {useLedgerRefresh} from './src/hooks/useLedgerRefresh';
 
 const Bootstrap = () => {
   const refresh = useLedgerRefresh();
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    initDatabase();
-    refresh();
+    initStorage()
+      .then(() => {
+        setReady(true);
+        refresh();
+      })
+      .catch(() => {
+        setReady(true);
+        refresh();
+      });
     const unsubscribe =
       Platform.OS === 'android'
         ? subscribeToPaymentNotifications(refresh)
@@ -22,6 +31,10 @@ const Bootstrap = () => {
       unsubscribe?.();
     };
   }, [refresh]);
+
+  if (!ready) {
+    return <AppLoading />;
+  }
 
   return (
     <>

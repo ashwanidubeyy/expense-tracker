@@ -5,6 +5,7 @@ Fully **offline** personal expense ledger for India (UPI). Data lives in **on-de
 ## Privacy
 
 - No cloud, accounts, or analytics SDKs
+- Ledger persisted with **AsyncStorage** on device (no SQLite native module)
 - **Release Android builds** omit the `INTERNET` permission (no outbound network from the app)
 - Payment alerts are parsed on your phone; only short preview text is kept in the capture inbox until you approve
 - CSV export uses the system share sheet — you choose where the file goes
